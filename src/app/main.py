@@ -42,16 +42,39 @@ from app.errors import DocError, http_status
 from app.kb import files
 from app.kb.store import KnowledgeBase
 from app.persistence import open_checkpointer
-from app.schemas import (
-    AgentRequest,
-    AgentResponse,
-    KBResponse,
-    LoginRequest,
-    UploadResponse,
-    UserCreate,
-)
+from app.schemas import AgentRequest
 from app.tools_s1 import CHARTS_DIR
 from app.users import InvalidCredentials, UserStore, UsernameTaken
+from pydantic import BaseModel, Field
+
+
+class UserCreate(BaseModel):
+    username: str = Field(min_length=1)
+    password: str = Field(min_length=1)
+
+
+class LoginRequest(BaseModel):
+    username: str
+    password: str
+
+
+class AgentResponse(BaseModel):
+    answer: str
+    steps: list[dict]
+    charts: list[str]
+
+
+class UploadResponse(BaseModel):
+    file_id: str
+    filename: str
+    size: int
+
+
+class KBResponse(BaseModel):
+    overview: str | None = None
+    keywords: list[str] = []
+    documents: list[dict] = []
+    prompt_block: str = "" 
 
 
 @asynccontextmanager
